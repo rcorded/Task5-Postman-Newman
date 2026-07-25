@@ -1,0 +1,9 @@
+node_modules/
+testResults/
+newman/
+report/
+mockApi/db_stage.yaml
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

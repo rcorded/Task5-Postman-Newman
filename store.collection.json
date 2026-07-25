@@ -1,0 +1,2221 @@
+{
+	"info": {
+		"_postman_id": "14ffeb65-7144-4501-82d8-31cfe4eb90df",
+		"name": "store",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "30919736"
+	},
+	"item": [
+		{
+			"name": "Products",
+			"item": [
+				{
+					"name": "Create product",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 201;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"productSchema\"));\r",
+									"const requestData = JSON.parse(pm.request.body.raw);\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseData = pm.response.json();\r",
+									"const expectedData = {\r",
+									"    ...requestData,\r",
+									"    id: responseData.id\r",
+									"};\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});\r",
+									"pm.test(\"Response body strictly matches the request body\", () => {\r",
+									"    pm.expect(responseData).to.eql(expectedData);\r",
+									"});\r",
+									"pm.test(\"Product ID is present and saved to variables\", () => {\r",
+									"    pm.expect(responseData).to.have.property(\"id\"); \r",
+									"    pm.collectionVariables.set(\"testedProductID\", responseData.id);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"orange\",\r\n    \"price\": 8,\r\n    \"sku\": 123321123,\r\n    \"description\": \"wouh\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/products",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List products",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedContentType = \"application/json; charset=utf-8\";\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"productsListSchema\"));\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseData = pm.response.json();\r",
+									"const actualContentType = pm.response.headers.get(\"Content-Type\");\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});\r",
+									"pm.test(\"Products array is not empty\", () => {\r",
+									"    pm.expect(responseData).to.be.an('array').that.is.not.empty;\r",
+									"});\r",
+									"pm.test(\"Content-Type header is ${expectedContentType}\", () => {\r",
+									"  pm.expect(actualContentType).to.eql(expectedContentType);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/products",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List products / Invalid request URL",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 404;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedTitleText = \"Error\";\r",
+									"const expectedBodyText = \"Cannot GET /product\";\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseText = pm.response.text();\r",
+									"const $ = cheerio.load(responseText);\r",
+									"const actualTitleText = $('title').text();\r",
+									"const actualBodyText = $('body').text();\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`The \"${expectedTitleText}\" text is in the title`, () => {\r",
+									"    pm.expect(actualTitleText).to.include(expectedTitleText);\r",
+									"});\r",
+									"pm.test(`The \"${expectedBodyText}\" text is in the body`, () => {\r",
+									"    pm.expect(actualBodyText).to.include(expectedBodyText);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/product",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"product"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List products pagination",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"productsListSchema\"));\r",
+									"\r",
+									"const expectedPageSize = parseInt(pm.request.url.query.get(\"pageSize\"));\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseData = pm.response.json();\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});\r",
+									"pm.test(`Response page size is exactly ${expectedPageSize}`, () => {\r",
+									"    pm.expect(responseData.length).to.eql(expectedPageSize);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/products?page=1&pageSize=2",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"products"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "pageSize",
+									"value": "2"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List products pagination / Invalid request URL",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 404;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedTitleText = \"Error\";\r",
+									"const expectedBodyText = \"Cannot GET /product\";\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseText = pm.response.text();\r",
+									"const $ = cheerio.load(responseText);\r",
+									"const actualTitleText = $('title').text();\r",
+									"const actualBodyText = $('body').text();\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`The \"${expectedTitleText}\" text is in the title`, () => {\r",
+									"    pm.expect(actualTitleText).to.include(expectedTitleText);\r",
+									"});\r",
+									"pm.test(`The \"${expectedBodyText}\" text is in the body`, () => {\r",
+									"    pm.expect(actualBodyText).to.include(expectedBodyText);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/product?page=1&pageSize=2",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"product"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "pageSize",
+									"value": "2"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List products sorting",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"productsListSchema\"));\r",
+									"\r",
+									"const sortKey = pm.request.url.query.get(\"sortKey\");\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseData = pm.response.json();\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});\r",
+									"pm.test(\"Check the response sorting\", () => {\r",
+									"    if (responseData.length > 1) {\r",
+									"        for (let i = 1; i < responseData.length; i++) {\r",
+									"            pm.expect(responseData[i][sortKey] <= responseData[i-1][sortKey]).to.be.true;\r",
+									"        }\r",
+									"    }\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/products?sortOrder=DESC&sortKey=price",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"products"
+							],
+							"query": [
+								{
+									"key": "sortOrder",
+									"value": "DESC"
+								},
+								{
+									"key": "sortKey",
+									"value": "price"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List products sorting / Invalid sort key",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 400;\r",
+									"const expectedMaxTime = 200;\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/products?sortOrder=DESC&sortKey=invalid",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"products"
+							],
+							"query": [
+								{
+									"key": "sortOrder",
+									"value": "DESC"
+								},
+								{
+									"key": "sortKey",
+									"value": "invalid"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get product by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"productSchema\"));\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/products/{{testedProductID}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"products",
+								"{{testedProductID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get product by ID / Invalid ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 404;\r",
+									"const expectedMaxTime = 200;\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/products/0",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"products",
+								"0"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update product",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedHeader = \"Content-Type\";\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"productSchema\"));\r",
+									"const requestData = JSON.parse(pm.request.body.raw);\r",
+									"\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseData = pm.response.json();\r",
+									"const expectedData = {\r",
+									"    ...requestData,\r",
+									"    id: responseData.id\r",
+									"};\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});\r",
+									"pm.test(\"Response body strictly matches the request body\", () => {\r",
+									"    pm.expect(responseData).to.eql(expectedData);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"id\": {{testedProductID}},\r\n    \"name\": \"banana\",\r\n    \"price\": 155,\r\n    \"sku\": 123321123,\r\n    \"description\": \"changed description\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/products",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update product / Invalid ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 404;\r",
+									"const expectedMaxTime = 200;\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"id\": 0,\r\n    \"name\": \"banana\",\r\n    \"price\": 155,\r\n    \"sku\": 123321123,\r\n    \"description\": \"changed description\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/products",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Remove product by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"productSchema\"));\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"pm.collectionVariables.unset(\"testedProductID\");\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/products/{{testedProductID}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"products",
+								"{{testedProductID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Remove product by ID / Invalid request URL",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 404;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedTitleText = \"Error\";\r",
+									"const expectedBodyText = \"Cannot DELETE /product/\";\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const $ = cheerio.load(pm.response.text());\r",
+									"const actualTitle = $('title').text();\r",
+									"const actualBody = $('body').text();\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`The \"${expectedTitleText}\" text is in the title`, () => {\r",
+									"    pm.expect(actualTitle).to.include(expectedTitleText);\r",
+									"});\r",
+									"pm.test(`The \"${expectedBodyText}\" text is in the body`, () => {\r",
+									"    pm.expect(actualBody).to.include(expectedBodyText);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/product/{{testedProductID}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"product",
+								"{{testedProductID}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Orders",
+			"item": [
+				{
+					"name": "Create order",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 201;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"orderSchema\"));\r",
+									"const requestData = JSON.parse(pm.request.body.raw);\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseData = pm.response.json();\r",
+									"const expectedData = {\r",
+									"    ...requestData,\r",
+									"    id: responseData.id\r",
+									"};\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});\r",
+									"pm.test(\"Response body strictly matches the request body\", () => {\r",
+									"    pm.expect(responseData).to.eql(expectedData);\r",
+									"});\r",
+									"pm.test(\"Order ID is present and saved to variables\", () => {\r",
+									"    pm.expect(responseData).to.have.property(\"id\"); \r",
+									"    pm.collectionVariables.set(\"testedOrderID\", responseData.id);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"order5\",\r\n    \"sku\": 123425445656765\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/orders",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List orders",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedContentType = \"application/json; charset=utf-8\";\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"ordersListSchema\"));\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseData = pm.response.json();\r",
+									"const actualContentType = pm.response.headers.get(\"Content-Type\");\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});\r",
+									"pm.test(\"Orders array is not empty\", () => {\r",
+									"    pm.expect(responseData).to.be.an('array').that.is.not.empty;\r",
+									"});\r",
+									"pm.test(\"Content-Type header is ${expectedContentType}\", () => {\r",
+									"  pm.expect(actualContentType).to.eql(expectedContentType);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/orders",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List orders / Invalid request URL",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 404;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedTitleText = \"Error\";\r",
+									"const expectedBodyText = \"Cannot GET /order\";\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseText = pm.response.text();\r",
+									"const $ = cheerio.load(responseText);\r",
+									"const actualTitleText = $('title').text();\r",
+									"const actualBodyText = $('body').text();\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`The \"${expectedTitleText}\" text is in the title`, () => {\r",
+									"    pm.expect(actualTitleText).to.include(expectedTitleText);\r",
+									"});\r",
+									"pm.test(`The \"${expectedBodyText}\" text is in the body`, () => {\r",
+									"    pm.expect(actualBodyText).to.include(expectedBodyText);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/order",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"order"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List orders pagination",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"ordersListSchema\"));\r",
+									"\r",
+									"const expectedPageSize = parseInt(pm.request.url.query.get(\"pageSize\"));\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseData = pm.response.json();\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});\r",
+									"pm.test(`Response page size is exactly ${expectedPageSize}`, () => {\r",
+									"    pm.expect(responseData.length).to.eql(expectedPageSize);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/orders?page=1&pageSize=2",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"orders"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "pageSize",
+									"value": "2"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List orders pagination / Invalid request URL",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 404;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedTitleText = \"Error\";\r",
+									"const expectedBodyText = \"Cannot GET /order\";\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseText = pm.response.text();\r",
+									"const $ = cheerio.load(responseText);\r",
+									"const actualTitleText = $('title').text();\r",
+									"const actualBodyText = $('body').text();\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`The \"${expectedTitleText}\" text is in the title`, () => {\r",
+									"    pm.expect(actualTitleText).to.include(expectedTitleText);\r",
+									"});\r",
+									"pm.test(`The \"${expectedBodyText}\" text is in the body`, () => {\r",
+									"    pm.expect(actualBodyText).to.include(expectedBodyText);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/order?page=1&pageSize=2",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"order"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "pageSize",
+									"value": "2"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List orders sorting",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"ordersListSchema\"));\r",
+									"\r",
+									"const sortKey = pm.request.url.query.get(\"sortKey\");\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseData = pm.response.json();\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});\r",
+									"pm.test(\"Check the response sorting\", () => {\r",
+									"    if (responseData.length > 1) {\r",
+									"        for (let i = 1; i < responseData.length; i++) {\r",
+									"            pm.expect(responseData[i][sortKey] <= responseData[i-1][sortKey]).to.be.true;\r",
+									"        }\r",
+									"    }\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/orders?sortOrder=DESC&sortKey=name",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"orders"
+							],
+							"query": [
+								{
+									"key": "sortOrder",
+									"value": "DESC"
+								},
+								{
+									"key": "sortKey",
+									"value": "name"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List orders sorting / Invalid sort key",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 400;\r",
+									"const expectedMaxTime = 200;\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/orders?sortOrder=DESC&sortKey=invalid",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"orders"
+							],
+							"query": [
+								{
+									"key": "sortOrder",
+									"value": "DESC"
+								},
+								{
+									"key": "sortKey",
+									"value": "invalid"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get order by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"orderSchema\"));\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/orders/{{testedOrderID}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"orders",
+								"{{testedOrderID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get order by ID / Invalid ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 404;\r",
+									"const expectedMaxTime = 200;\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/orders/0",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"orders",
+								"0"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update order",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedHeader = \"Content-Type\";\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"orderSchema\"));\r",
+									"const requestData = JSON.parse(pm.request.body.raw);\r",
+									"\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseData = pm.response.json();\r",
+									"const expectedData = {\r",
+									"    ...requestData,\r",
+									"    id: responseData.id\r",
+									"};\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});\r",
+									"pm.test(\"Response body strictly matches the request body\", () => {\r",
+									"    pm.expect(responseData).to.eql(expectedData);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"id\": {{testedOrderID}},\r\n    \"name\": \"order5\",\r\n    \"sku\": 123425445656765\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/orders",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update order / Invalid ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 404;\r",
+									"const expectedMaxTime = 200;\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"id\": 0,\r\n    \"name\": \"order5\",\r\n    \"sku\": 123425445656765\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/orders",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Remove order by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"orderSchema\"));\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"pm.collectionVariables.unset(\"testedOrderID\");\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/orders/{{testedOrderID}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"orders",
+								"{{testedOrderID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Remove order by ID / Invalid request URL",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 404;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedTitleText = \"Error\";\r",
+									"const expectedBodyText = \"Cannot DELETE /order/\";\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const $ = cheerio.load(pm.response.text());\r",
+									"const actualTitle = $('title').text();\r",
+									"const actualBody = $('body').text();\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`The \"${expectedTitleText}\" text is in the title`, () => {\r",
+									"    pm.expect(actualTitle).to.include(expectedTitleText);\r",
+									"});\r",
+									"pm.test(`The \"${expectedBodyText}\" text is in the body`, () => {\r",
+									"    pm.expect(actualBody).to.include(expectedBodyText);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/order/{{testedOrderID}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"order",
+								"{{testedOrderID}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "Create user",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 201;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"userSchema\"));\r",
+									"const requestData = JSON.parse(pm.request.body.raw);\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseData = pm.response.json();\r",
+									"const expectedData = {\r",
+									"    ...requestData,\r",
+									"    id: responseData.id\r",
+									"};\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});\r",
+									"pm.test(\"Response body strictly matches the request body\", () => {\r",
+									"    pm.expect(responseData).to.eql(expectedData);\r",
+									"});\r",
+									"pm.test(\"Product ID is present and saved to variables\", () => {\r",
+									"    pm.expect(responseData).to.have.property(\"id\"); \r",
+									"    pm.collectionVariables.set(\"testedUserID\", responseData.id);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"firstName\": \"Dream\",\r\n    \"lastName\": \"Real\",\r\n    \"email\": \"dream.real@gmail.com\",\r\n    \"dateOfBirth\": \"2001-10-99\",\r\n    \"emailVerified\": true,\r\n    \"signUpDate\": \"2019-08-24\",\r\n    \"status\": \"active\",\r\n    \"level\": \"lord\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List users",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedContentType = \"application/json; charset=utf-8\";\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"usersListSchema\"));\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseData = pm.response.json();\r",
+									"const actualContentType = pm.response.headers.get(\"Content-Type\");\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});\r",
+									"pm.test(\"Products array is not empty\", () => {\r",
+									"    pm.expect(responseData).to.be.an('array').that.is.not.empty;\r",
+									"});\r",
+									"pm.test(\"Content-Type header is ${expectedContentType}\", () => {\r",
+									"  pm.expect(actualContentType).to.eql(expectedContentType);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List users / Invalid request URL",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 404;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedTitleText = \"Error\";\r",
+									"const expectedBodyText = \"Cannot GET /user\";\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseText = pm.response.text();\r",
+									"const $ = cheerio.load(responseText);\r",
+									"const actualTitleText = $('title').text();\r",
+									"const actualBodyText = $('body').text();\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`The \"${expectedTitleText}\" text is in the title`, () => {\r",
+									"    pm.expect(actualTitleText).to.include(expectedTitleText);\r",
+									"});\r",
+									"pm.test(`The \"${expectedBodyText}\" text is in the body`, () => {\r",
+									"    pm.expect(actualBodyText).to.include(expectedBodyText);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/user",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"user"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List users pagination",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"usersListSchema\"));\r",
+									"\r",
+									"const expectedPageSize = parseInt(pm.request.url.query.get(\"pageSize\"));\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseData = pm.response.json();\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});\r",
+									"pm.test(`Response page size is exactly ${expectedPageSize}`, () => {\r",
+									"    pm.expect(responseData.length).to.eql(expectedPageSize);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users?page=1&pageSize=2",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "pageSize",
+									"value": "2"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List users pagination / Invalid request URL",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 404;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedTitleText = \"Error\";\r",
+									"const expectedBodyText = \"Cannot GET /user\";\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseText = pm.response.text();\r",
+									"const $ = cheerio.load(responseText);\r",
+									"const actualTitleText = $('title').text();\r",
+									"const actualBodyText = $('body').text();\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`The \"${expectedTitleText}\" text is in the title`, () => {\r",
+									"    pm.expect(actualTitleText).to.include(expectedTitleText);\r",
+									"});\r",
+									"pm.test(`The \"${expectedBodyText}\" text is in the body`, () => {\r",
+									"    pm.expect(actualBodyText).to.include(expectedBodyText);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/user?page=1&pageSize=2",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"user"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "pageSize",
+									"value": "2"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List users sorting",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"usersListSchema\"));\r",
+									"\r",
+									"const sortKey = pm.request.url.query.get(\"sortKey\");\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseData = pm.response.json();\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});\r",
+									"pm.test(\"Check the response sorting\", () => {\r",
+									"    if (responseData.length > 1) {\r",
+									"        for (let i = 1; i < responseData.length; i++) {\r",
+									"            pm.expect(responseData[i][sortKey] <= responseData[i-1][sortKey]).to.be.true;\r",
+									"        }\r",
+									"    }\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users?sortOrder=DESC&sortKey=firstName",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users"
+							],
+							"query": [
+								{
+									"key": "sortOrder",
+									"value": "DESC"
+								},
+								{
+									"key": "sortKey",
+									"value": "firstName"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List users sorting / Invalid sort key",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 400;\r",
+									"const expectedMaxTime = 200;\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users?sortOrder=DESC&sortKey=invalid",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users"
+							],
+							"query": [
+								{
+									"key": "sortOrder",
+									"value": "DESC"
+								},
+								{
+									"key": "sortKey",
+									"value": "invalid"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get user by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"userSchema\"));\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/{{testedUserID}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"{{testedUserID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get user by ID / Invalid ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 404;\r",
+									"const expectedMaxTime = 200;\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/0",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"0"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update user",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedHeader = \"Content-Type\";\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"userSchema\"));\r",
+									"const requestData = JSON.parse(pm.request.body.raw);\r",
+									"\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const responseData = pm.response.json();\r",
+									"const expectedData = {\r",
+									"    ...requestData,\r",
+									"    id: responseData.id\r",
+									"};\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});\r",
+									"pm.test(\"Response body strictly matches the request body\", () => {\r",
+									"    pm.expect(responseData).to.eql(expectedData);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"firstName\": \"Ilon\",\r\n    \"lastName\": \"Mask\",\r\n    \"email\": \"ilon.mask@gmail.com\",\r\n    \"dateOfBirth\": \"2001-10-99\",\r\n    \"emailVerified\": true,\r\n    \"signUpDate\": \"2019-08-24\",\r\n    \"status\": \"active\",\r\n    \"level\": \"lord\",\r\n    \"id\": {{testedUserID}}\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update user / Invalid ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 404;\r",
+									"const expectedMaxTime = 200;\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"id\": 0,\r\n    \"name\": \"banana\",\r\n    \"price\": 155,\r\n    \"sku\": 123321123,\r\n    \"description\": \"changed description\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Remove user by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 200;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedSchema = JSON.parse(pm.collectionVariables.get(\"userSchema\"));\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"pm.collectionVariables.unset(\"testedUserID\");\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`Content-Type header is present`, () => {\r",
+									"    pm.response.to.have.header(\"Content-Type\");\r",
+									"});\r",
+									"pm.test(\"Response strictly matches the JSON schema\", () => {\r",
+									"    pm.response.to.have.jsonSchema(expectedSchema);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/{{testedUserID}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"{{testedUserID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Remove user by ID / Invalid request URL",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const expectedStatus = 404;\r",
+									"const expectedMaxTime = 200;\r",
+									"const expectedTitleText = \"Error\";\r",
+									"const expectedBodyText = \"Cannot DELETE /user/\";\r",
+									"\r",
+									"const actualTime = pm.response.responseTime;\r",
+									"const $ = cheerio.load(pm.response.text());\r",
+									"const actualTitle = $('title').text();\r",
+									"const actualBody = $('body').text();\r",
+									"\r",
+									"pm.test(`Status code is ${expectedStatus}`, () => {\r",
+									"    pm.response.to.have.status(expectedStatus);\r",
+									"});\r",
+									"pm.test(`Response time is less than ${expectedMaxTime}ms`, () => {\r",
+									"    pm.expect(actualTime).to.be.below(expectedMaxTime);\r",
+									"});\r",
+									"pm.test(`The \"${expectedTitleText}\" text is in the title`, () => {\r",
+									"    pm.expect(actualTitle).to.include(expectedTitleText);\r",
+									"});\r",
+									"pm.test(`The \"${expectedBodyText}\" text is in the body`, () => {\r",
+									"    pm.expect(actualBody).to.include(expectedBodyText);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/user/{{testedUserID}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"user",
+								"{{testedUserID}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000",
+			"type": "string"
+		},
+		{
+			"key": "productsListSchema",
+			"value": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\"},\"name\":{\"type\":\"string\"},\"price\":{\"type\":\"integer\"},\"sku\":{\"type\":\"integer\"},\"description\":{\"type\":\"string\"}}}}",
+			"type": "string"
+		},
+		{
+			"key": "productSchema",
+			"value": "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\"},\"name\":{\"type\":\"string\"},\"price\":{\"type\":\"integer\"},\"sku\":{\"type\":\"integer\"},\"description\":{\"type\":\"string\"}}}",
+			"type": "string"
+		},
+		{
+			"key": "ordersListSchema",
+			"value": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\"},\"name\":{\"type\":\"string\"},\"sku\":{\"type\":\"integer\"}}}}",
+			"type": "string"
+		},
+		{
+			"key": "orderSchema",
+			"value": "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\"},\"name\":{\"type\":\"string\"},\"sku\":{\"type\":\"integer\"}}}",
+			"type": "string"
+		},
+		{
+			"key": "usersListSchema",
+			"value": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\"},\"firstName\":{\"type\":\"string\"},\"lastName\":{\"type\":\"string\"},\"email\":{\"type\":\"string\"},\"dateOfBirth\":{\"type\":\"string\"},\"emailVerified\":{\"type\":\"boolean\"},\"signUpDate\":{\"type\":\"string\"},\"status\":{\"type\":\"string\"},\"level\":{\"type\":\"string\"}}}}",
+			"type": "string"
+		},
+		{
+			"key": "userSchema",
+			"value": "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\"},\"firstName\":{\"type\":\"string\"},\"lastName\":{\"type\":\"string\"},\"email\":{\"type\":\"string\"},\"dateOfBirth\":{\"type\":\"string\"},\"emailVerified\":{\"type\":\"boolean\"},\"signUpDate\":{\"type\":\"string\"},\"status\":{\"type\":\"string\"},\"level\":{\"type\":\"string\"}}}",
+			"type": "string"
+		}
+	]
+}
