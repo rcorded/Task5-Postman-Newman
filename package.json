@@ -1,0 +1,20 @@
+{
+  "name": "mock-rest-api",
+  "version": "1.0.0",
+  "scripts": {
+    "tern-on-api": "cp mockApi/db_back_up.yaml mockApi/db_stage.yaml && npx yaml-server --hotReload=off --autoStart=off --port 3000 --database ./mockApi/db_stage.yaml",
+    "test:api": "newman run store.collection.json -r htmlextra --reporter-htmlextra-export ./testResults/index.html"
+  },
+  "keywords": [
+    "api",
+    "mock",
+    "yaml-server",
+    "rest"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "newman": "^6.2.2",
+    "newman-reporter-htmlextra": "^1.23.1",
+    "yaml-server": "^1.10.0"
+  }
+}
